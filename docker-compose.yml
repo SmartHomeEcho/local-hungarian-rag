@@ -1,0 +1,60 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    ports:
+      - 11434:11434
+    volumes:
+      - ollama:/root/.ollama
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [ gpu ]
+    restart: always
+
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    volumes:
+      - open-webui:/app/backend/data
+    ports:
+      - 3000:8080
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+      - OPENAI_API_BASE_URL=http://pipelines:9099
+      - OPENAI_API_KEY=0p3n-w3bu1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: always
+    depends_on:
+      - ollama
+      - pipelines
+
+  pipelines:
+    image: ghcr.io/open-webui/pipelines:main
+    volumes:
+      - ./pipelines:/app/pipelines
+    ports:
+      - 9099:9099
+    environment:
+      - PIPELINES_API_KEY=0p3n-w3bu1
+      - PIPELINES_REQUIREMENTS_PATH=/app/pipelines/requirements.txt
+      - PYTHONUNBUFFERED=1
+    restart: always
+
+  chromadb:
+    image: chromadb/chroma:latest
+    ports:
+      - 8000:8000
+    volumes:
+      - chroma:/chroma/chroma
+    environment:
+      - IS_PERSISTENT=TRUE
+      - ANONYMIZED_TELEMETRY=FALSE
+    restart: always
+
+volumes:
+  ollama:
+  open-webui:
+  chroma:

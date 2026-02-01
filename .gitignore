@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.env
+.venv
+venv/
+ENV/
+
+# Docker
+.docker_data/
+pipelines/__pycache__/
+
+# RAG Data (NEVER commit large DBs or Models)
+chroma_db/
+models/
+data/uploaded_files/
+.gemini/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
